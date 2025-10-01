@@ -1,8 +1,8 @@
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from './app.module';
-import { ConfigService } from '@nestjs/config';
+import { NestFactory } from "@nestjs/core";
+import { ValidationPipe } from "@nestjs/common";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { AppModule } from "./app.module";
+import { ConfigService } from "@nestjs/config";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -14,31 +14,37 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-    }),
+    })
   );
 
   // Enable CORS for development
-  app.enableCors();
-
+  app.enableCors({
+    origin: true, // or '*' but credentials won't work with '*'
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
+    allowedHeaders: "Content-Type, Authorization, Accept",
+    credentials: true,
+  });
   // Swagger API Documentation
   const config = new DocumentBuilder()
-    .setTitle('Task Management API')
-    .setDescription('A RESTful API for managing tasks')
-    .setVersion('1.0')
-    .addTag('tasks')
+    .setTitle("Task Management API")
+    .setDescription("A RESTful API for managing tasks")
+    .setVersion("1.0")
+    .addTag("tasks")
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup("api", app, document);
 
   // Get port and host from environment variables
-  const port = configService.get<number>('PORT', 3000);
-  const host = configService.get<string>('HOST', 'localhost');
+  const port = configService.get<number>("PORT", 3000);
+  const host = configService.get<string>("HOST", "localhost");
 
   await app.listen(port, host);
-  
+
   console.log(`Application is running on: http://${host}:${port}`);
-  console.log(`Swagger documentation is available at: http://${host}:${port}/api`);
+  console.log(
+    `Swagger documentation is available at: http://${host}:${port}/api`
+  );
 }
 
 bootstrap();
